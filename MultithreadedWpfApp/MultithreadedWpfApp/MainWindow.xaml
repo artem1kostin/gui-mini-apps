@@ -1,0 +1,36 @@
+﻿<Window x:Class="MultithreadedWpfApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MultithreadedWpfApp"
+        mc:Ignorable="d"
+        ResizeMode="CanResizeWithGrip"
+        Title="MainWindow" Height="450" Width="800">
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="E_xit" Click="MenuFileExitItem_Click"/>
+            </MenuItem>
+        </Menu>
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem Content="Ready"/>
+        </StatusBar>
+        <Grid>
+            <StackPanel>
+                <DockPanel>
+                    <Button Content="Run task A (async)" Margin="8" Padding="4" Name="buttonA" Click="Button_Click"/>
+                    <ProgressBar Margin="8" Name="progressBarA"/>
+                </DockPanel>
+                <DockPanel>
+                    <Button Content="Run task B (async)" Margin="8" Padding="4" Name="buttonB" Click="Button_Click"/>
+                    <ProgressBar Margin="8" Name="progressBarB"/>
+                </DockPanel>
+                <DockPanel>
+                    <Button Content="Run task C (sync)" Margin="8" Padding="4" Name="buttonC" Click="Button_Click"/>
+                    <ProgressBar Margin="8" Name="progressBarC"/>
+                </DockPanel>
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</Window>

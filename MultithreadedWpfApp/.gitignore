@@ -1,0 +1,13 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+
+# .NET build output
+[Bb]in/
+[Oo]bj/
+
+# Build artifacts
+*.pdb
+*.ilk
+*.log

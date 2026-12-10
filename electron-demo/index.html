@@ -1,0 +1,113 @@
+<!doctype html>
+<!-- Интерфейс — обычная HTML-страница: никаких контролов WinForms, никакого XAML.
+     Здесь разметка и стили, логика — в renderer.js. -->
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Electron Demo — список задач</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #f4f5f7;
+      color: #222;
+    }
+
+    header {
+      padding: 16px 20px 0;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    #task-input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #c3c8d1;
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    button {
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    #task-list {
+      margin: 16px 20px;
+      padding: 0;
+      list-style: none;
+    }
+
+    #task-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      padding: 8px 12px;
+      background: #fff;
+      border: 1px solid #e2e5ea;
+      border-radius: 6px;
+    }
+
+    /* Выполненная задача: зачёркнута и обесцвечена. */
+    #task-list li.done .title {
+      text-decoration: line-through;
+      color: #8a8f98;
+    }
+
+    #task-list .title {
+      flex: 1;
+    }
+
+    /* Кнопка «Удалить» в строке списка — Легче основной. */
+    #task-list li button {
+      background: transparent;
+      color: #b91c1c;
+    }
+
+    #task-list li button:hover {
+      background: #fee2e2;
+    }
+
+    footer {
+      padding: 10px 20px;
+      border-top: 1px solid #e2e5ea;
+      background: #fff;
+      color: #555;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Список задач (Electron)</h1>
+    <div class="input-row">
+      <input id="task-input" type="text" placeholder="Введите новую задачу..." />
+      <button id="add-button" type="button">Добавить</button>
+    </div>
+  </header>
+
+  <ul id="task-list"></ul>
+
+  <footer id="status">Задач: 0</footer>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
