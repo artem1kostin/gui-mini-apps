@@ -1,16 +1,51 @@
 <!doctype html>
 <!-- Интерфейс — обычная HTML-страница: никаких контролов WinForms, никакого XAML.
      Здесь разметка и стили, логика — в renderer.js. -->
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <title>Electron Demo — список задач</title>
   <style>
+    :root {
+      color-scheme: light;
+      --page-bg: #f4f5f7;
+      --surface: #fff;
+      --text: #222;
+      --muted: #555;
+      --border: #e2e5ea;
+      --input-border: #c3c8d1;
+      --secondary-bg: #e5e7eb;
+      --secondary-hover: #d1d5db;
+      --danger: #b91c1c;
+      --danger-hover: #fee2e2;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page-bg: #111827;
+      --surface: #1f2937;
+      --text: #f3f4f6;
+      --muted: #d1d5db;
+      --border: #374151;
+      --input-border: #4b5563;
+      --secondary-bg: #374151;
+      --secondary-hover: #4b5563;
+      --danger: #fca5a5;
+      --danger-hover: #7f1d1d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
       margin: 0;
       font-family: system-ui, sans-serif;
-      background: #f4f5f7;
-      color: #222;
+      background: var(--page-bg);
+      color: var(--text);
     }
 
     header {
@@ -22,17 +57,44 @@
       font-size: 18px;
     }
 
-    .input-row {
+    .input-row,
+    .toolbar {
       display: flex;
       gap: 8px;
     }
 
+    .toolbar {
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    input,
+    button {
+      font: inherit;
+    }
+
+    input {
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid var(--input-border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    input:focus,
+    button:focus-visible {
+      outline: 2px solid #60a5fa;
+      outline-offset: 2px;
+    }
+
     #task-input {
       flex: 1;
-      padding: 8px 10px;
-      border: 1px solid #c3c8d1;
-      border-radius: 6px;
-      font: inherit;
+    }
+
+    #search-input {
+      flex: 1 1 180px;
     }
 
     button {
@@ -41,7 +103,6 @@
       border-radius: 6px;
       background: #2563eb;
       color: #fff;
-      font: inherit;
       cursor: pointer;
     }
 
@@ -49,8 +110,42 @@
       background: #1d4ed8;
     }
 
+    button.secondary,
+    .filters button {
+      background: var(--secondary-bg);
+      color: var(--text);
+    }
+
+    button.secondary:hover,
+    .filters button:hover {
+      background: var(--secondary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .filters {
+      display: flex;
+      gap: 4px;
+    }
+
+    .filters button {
+      padding: 8px 10px;
+    }
+
+    .filters button[aria-pressed="true"] {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    main {
+      flex: 1;
+    }
+
     #task-list {
-      margin: 16px 20px;
+      margin: 16px 20px 8px;
       padding: 0;
       list-style: none;
     }
@@ -61,37 +156,67 @@
       gap: 10px;
       margin-bottom: 6px;
       padding: 8px 12px;
-      background: #fff;
-      border: 1px solid #e2e5ea;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 6px;
     }
 
     /* Выполненная задача: зачёркнута и обесцвечена. */
     #task-list li.done .title {
       text-decoration: line-through;
-      color: #8a8f98;
+      color: var(--muted);
     }
 
     #task-list .title {
       flex: 1;
+      overflow-wrap: anywhere;
     }
 
-    /* Кнопка «Удалить» в строке списка — Легче основной. */
+    /* Кнопка «Удалить» в строке списка — легче основной. */
     #task-list li button {
+      flex-shrink: 0;
       background: transparent;
-      color: #b91c1c;
+      color: var(--danger);
     }
 
     #task-list li button:hover {
-      background: #fee2e2;
+      background: var(--danger-hover);
+    }
+
+    #empty-state {
+      margin: 32px 20px;
+      color: var(--muted);
+      text-align: center;
     }
 
     footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       padding: 10px 20px;
-      border-top: 1px solid #e2e5ea;
-      background: #fff;
-      color: #555;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
       font-size: 13px;
+    }
+
+    #clear-completed {
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
   </style>
 </head>
@@ -99,14 +224,31 @@
   <header>
     <h1>Список задач (Electron)</h1>
     <div class="input-row">
-      <input id="task-input" type="text" placeholder="Введите новую задачу..." />
+      <label class="visually-hidden" for="task-input">Новая задача</label>
+      <input id="task-input" type="text" placeholder="Введите новую задачу..." autocomplete="off" />
       <button id="add-button" type="button">Добавить</button>
+    </div>
+    <div class="toolbar">
+      <label class="visually-hidden" for="search-input">Поиск по задачам</label>
+      <input id="search-input" type="search" placeholder="Поиск по задачам..." autocomplete="off" />
+      <div class="filters" role="group" aria-label="Фильтр задач">
+        <button type="button" data-filter="all" aria-pressed="true">Все</button>
+        <button type="button" data-filter="active" aria-pressed="false">Активные</button>
+        <button type="button" data-filter="done" aria-pressed="false">Выполненные</button>
+      </div>
+      <button id="theme-toggle" class="secondary" type="button" aria-pressed="false">Тёмная тема</button>
     </div>
   </header>
 
-  <ul id="task-list"></ul>
+  <main>
+    <ul id="task-list" aria-live="polite"></ul>
+    <p id="empty-state" hidden>Список задач пуст.</p>
+  </main>
 
-  <footer id="status">Задач: 0</footer>
+  <footer>
+    <span id="status">Задач: 0</span>
+    <button id="clear-completed" class="secondary" type="button" disabled>Удалить выполненные</button>
+  </footer>
 
   <script src="renderer.js"></script>
 </body>
